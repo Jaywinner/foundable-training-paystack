@@ -4,7 +4,7 @@
 // Paystack Dashboard -> Settings -> API Keys & Webhooks
 // =============================================================================
 const PAYSTACK_CONFIG = {
-  publicKey: "pk_test_YOUR_PUBLIC_KEY_HERE",
+  publicKey: "pk_live_59f7287eb64e556133bc6a9bf36b481c11dc40ba",
   amountNaira: 1000, // ₦1,000 single-page training fee
   currency: "NGN",
   trainingTitle: "Foundable Practical Training"
