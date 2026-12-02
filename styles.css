@@ -147,22 +147,16 @@
     font-weight: 800;
   }
 
-  .nav-list {
-    display: flex;
-    list-style: none;
-    padding: 0;
-    gap: 1.25rem;
-  }
-
-  .nav-list a {
-    color: #fff;
-    text-decoration: none;
-    font-weight: 500;
-    padding: 0.5rem 0.25rem;
-  }
-
-  .nav-list a:hover {
-    color: var(--color-gold);
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
   }
 
   /* Hero & Checkout Layout */

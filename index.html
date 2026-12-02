@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Foundable Training — ₦1,000 Enrollment &amp; Paystack Checkout</title>
-  <meta name="description" content="Enroll in the Foundable Practical Training session for ₦1,000. Instant Paystack checkout and step-by-step Paystack integration guide.">
+  <title>Foundable Training — ₦1,000 Enrollment</title>
+  <meta name="description" content="Enroll in the Foundable Practical Training session for ₦1,000. Instant secure checkout powered by Paystack.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -19,12 +19,10 @@
         <span class="brand-mark" aria-hidden="true">F</span>
         <span class="brand-name">Foundable Training</span>
       </div>
-      <nav aria-label="Primary navigation">
-        <ul class="nav-list">
-          <li><a href="#checkout">Enroll (₦1,000)</a></li>
-          <li><a href="#paystack-guide">Connect Paystack</a></li>
-        </ul>
-      </nav>
+      <div class="header-badge">
+        <span aria-hidden="true">🔒</span>
+        <span>Secured by Paystack</span>
+      </div>
     </div>
   </header>
 
@@ -64,8 +62,8 @@
           </ul>
 
           <div class="trust-note">
-            <span aria-hidden="true">🔒</span>
-            <span>Secured by <strong>Paystack</strong> — pay with Card, Bank Transfer, USSD, or Apple Pay.</span>
+            <span aria-hidden="true">💳</span>
+            <span>Pay securely with <strong>Card, Bank Transfer, USSD, or Apple Pay</strong> via Paystack.</span>
           </div>
         </div>
 
@@ -74,31 +72,8 @@
           <div id="form-view">
             <div class="card-header">
               <h2>Complete Your Enrollment</h2>
-              <p>Enter your details below to pay <strong>₦1,000</strong> via Paystack.</p>
+              <p>Enter your details below to pay <strong>₦1,000</strong> and reserve your spot.</p>
             </div>
-
-            <!-- Optional Live Key Quick-Connect Bar -->
-            <details class="key-drawer">
-              <summary>Paystack Key Status: <span id="key-status-badge" class="status-pill status-demo">Demo Mode</span></summary>
-              <div class="key-drawer-body">
-                <p class="hint">
-                  Paste your Paystack <strong>Public Key</strong> (<code>pk_test_...</code> or <code>pk_live_...</code>) to test live Paystack checkout right here, or edit <code>PAYSTACK_CONFIG.publicKey</code> in <code>app.js</code>.
-                </p>
-                <div class="inline-key-row">
-                  <label for="paystack-key-input" class="visually-hidden">Paystack Public Key</label>
-                  <input
-                    type="text"
-                    id="paystack-key-input"
-                    placeholder="pk_test_xxxxxxxxxxxxxxxxxxxx"
-                    autocorrect="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                  >
-                  <button type="button" id="save-key-btn" class="btn-secondary">Apply Key</button>
-                </div>
-                <div id="key-feedback" class="key-feedback" role="status" aria-live="polite"></div>
-              </div>
-            </details>
 
             <form id="payment-form" novalidate aria-labelledby="form-heading">
               <h3 id="form-heading" class="visually-hidden">Training Payment Form</h3>
@@ -188,12 +163,16 @@
           <div id="receipt-view" class="receipt-view" hidden tabindex="-1" aria-labelledby="receipt-title">
             <div class="receipt-icon" aria-hidden="true">✓</div>
             <h2 id="receipt-title">Payment Confirmed!</h2>
-            <p class="receipt-subtitle">You’re enrolled in the Foundable Practical Training.</p>
+            <p class="receipt-subtitle">Thank you! You’re enrolled in the Foundable Practical Training.</p>
 
             <dl class="receipt-details">
               <div>
                 <dt>Amount Paid</dt>
                 <dd id="receipt-amount">₦1,000.00 NGN</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd id="receipt-status">Paid ✓</dd>
               </div>
               <div>
                 <dt>Reference</dt>
@@ -208,98 +187,25 @@
                 <dd id="receipt-email">—</dd>
               </div>
               <div>
-                <dt>Mode</dt>
-                <dd id="receipt-mode">—</dd>
+                <dt>Date</dt>
+                <dd id="receipt-date">—</dd>
               </div>
             </dl>
 
             <div class="receipt-actions">
-              <button type="button" id="print-receipt-btn" class="btn-secondary">Print Receipt</button>
+              <button type="button" id="print-receipt-btn" class="btn-secondary">Print / Save Receipt</button>
               <button type="button" id="reset-form-btn" class="btn-primary">Enroll Another Person</button>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- How to Connect with Paystack Section -->
-    <section id="paystack-guide" class="guide-section" aria-labelledby="guide-title">
-      <div class="container">
-        <div class="guide-header">
-          <p class="eyebrow">Developer &amp; Owner Setup</p>
-          <h2 id="guide-title">How to Connect This Page with Paystack</h2>
-          <p>Follow these 4 steps to switch from Demo Mode to live ₦1,000 Paystack payments.</p>
-        </div>
-
-        <ol class="steps-grid">
-          <li class="step-card">
-            <span class="step-number" aria-hidden="true">1</span>
-            <h3>Get Your Paystack API Keys</h3>
-            <p>
-              Log in to your <a href="https://dashboard.paystack.com" target="_blank" rel="noopener noreferrer">Paystack Dashboard</a>, go to <strong>Settings → API Keys &amp; Webhooks</strong>, and copy your <strong>Public Key</strong> (starts with <code>pk_test_</code> for testing or <code>pk_live_</code> for production).
-            </p>
-          </li>
-
-          <li class="step-card">
-            <span class="step-number" aria-hidden="true">2</span>
-            <h3>Add Your Public Key</h3>
-            <p>
-              Open <code>training-payment/app.js</code> and replace <code>pk_test_YOUR_PUBLIC_KEY_HERE</code> with your key (or paste it into the <strong>Paystack Key Status</strong> drawer above to test immediately).
-            </p>
-          </li>
-
-          <li class="step-card">
-            <span class="step-number" aria-hidden="true">3</span>
-            <h3>Amount in Kobo (1,000 × 100)</h3>
-            <p>
-              Paystack expects amounts in the smallest currency unit. For <strong>₦1,000</strong>, the page automatically sends <code>100000</code> kobo with <code>currency: "NGN"</code>.
-            </p>
-          </li>
-
-          <li class="step-card">
-            <span class="step-number" aria-hidden="true">4</span>
-            <h3>Verify on Your Backend (Recommended)</h3>
-            <p>
-              For production security, verify the returned <code>reference</code> from your server using your <strong>Secret Key</strong> (<code>sk_live_...</code>) before granting access.
-            </p>
-          </li>
-        </ol>
-
-        <div class="code-examples">
-          <figure class="code-card">
-            <figcaption id="frontend-config-caption">
-              <span>1. Frontend config in <code>training-payment/app.js</code></span>
-              <button type="button" class="btn-copy" data-copy-target="frontend-code">Copy</button>
-            </figcaption>
-            <pre role="region" aria-labelledby="frontend-config-caption" tabindex="0"><code id="frontend-code">const PAYSTACK_CONFIG = {
-  publicKey: "pk_test_YOUR_PUBLIC_KEY_HERE", // Replace with your Paystack Public Key
-  amountNaira: 1000,                        // ₦1,000 (converted to 100000 kobo)
-  currency: "NGN",
-  trainingTitle: "Foundable Practical Training"
-};</code></pre>
-          </figure>
-
-          <figure class="code-card">
-            <figcaption id="backend-verify-caption">
-              <span>2. Optional Server-Side Verification (cURL / FastAPI)</span>
-              <button type="button" class="btn-copy" data-copy-target="backend-code">Copy</button>
-            </figcaption>
-            <pre role="region" aria-labelledby="backend-verify-caption" tabindex="0"><code id="backend-code">curl https://api.paystack.co/transaction/verify/YOUR_REFERENCE \
-  -H "Authorization: Bearer sk_test_YOUR_SECRET_KEY"</code></pre>
-          </figure>
-        </div>
-
-        <p class="test-card-tip">
-          <strong>Paystack Test Card:</strong> In Test Mode, use card <code>4084 0841 1111 1111</code>, any future expiry, and any 3-digit CVV to simulate a successful ₦1,000 payment.
-        </p>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Foundable Training &middot; Single-Page Paystack Checkout</p>
-      <p>Need help? See <code>PAYSTACK_SETUP.md</code> in this folder.</p>
+      <p>Foundable Training &middot; Instant Enrollment</p>
+      <p>Payments processed securely by Paystack</p>
     </div>
   </footer>
 

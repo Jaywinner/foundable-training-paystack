@@ -1,7 +1,5 @@
 // =============================================================================
-// PAYSTACK CONFIGURATION
-// Replace `publicKey` below with your Paystack Public Key from:
-// Paystack Dashboard -> Settings -> API Keys & Webhooks
+// PAYSTACK LIVE CONFIGURATION
 // =============================================================================
 const PAYSTACK_CONFIG = {
   publicKey: "pk_live_59f7287eb64e556133bc6a9bf36b481c11dc40ba",
@@ -9,21 +7,6 @@ const PAYSTACK_CONFIG = {
   currency: "NGN",
   trainingTitle: "Foundable Practical Training"
 };
-
-const STORAGE_KEY = "foundable_paystack_public_key";
-
-const getActivePublicKey = () => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && (saved.startsWith("pk_test_") || saved.startsWith("pk_live_"))) {
-    return saved;
-  }
-  return PAYSTACK_CONFIG.publicKey;
-};
-
-const isConfiguredKey = (key) =>
-  typeof key === "string" &&
-  (key.startsWith("pk_test_") || key.startsWith("pk_live_")) &&
-  !key.includes("YOUR_PUBLIC_KEY_HERE");
 
 // =============================================================================
 // ACCESSIBLE FORM VALIDATION (:user-invalid ARIA SYNC + FALLBACK)
@@ -186,7 +169,7 @@ const initAccessibleValidation = (form) => {
 };
 
 // =============================================================================
-// CHECKOUT & PAYSTACK INTEGRATION
+// LIVE PAYSTACK CHECKOUT
 // =============================================================================
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("payment-form");
@@ -195,54 +178,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const formView = document.getElementById("form-view");
   const receiptView = document.getElementById("receipt-view");
 
-  const keyInput = document.getElementById("paystack-key-input");
-  const saveKeyBtn = document.getElementById("save-key-btn");
-  const keyBadge = document.getElementById("key-status-badge");
-  const keyFeedback = document.getElementById("key-feedback");
-
   const validation = initAccessibleValidation(form);
-
-  const refreshKeyStatus = () => {
-    const activeKey = getActivePublicKey();
-    if (isConfiguredKey(activeKey)) {
-      const isLive = activeKey.startsWith("pk_live_");
-      keyBadge.textContent = isLive ? "Live Key Active" : "Test Key Active";
-      keyBadge.className = "status-pill status-live";
-    } else {
-      keyBadge.textContent = "Demo Mode";
-      keyBadge.className = "status-pill status-demo";
-    }
-  };
-
-  refreshKeyStatus();
-
-  saveKeyBtn.addEventListener("click", () => {
-    const val = keyInput.value.trim();
-    if (!val) {
-      localStorage.removeItem(STORAGE_KEY);
-      keyFeedback.textContent = "Cleared custom key. Reverted to default config.";
-      refreshKeyStatus();
-      return;
-    }
-    if (!val.startsWith("pk_test_") && !val.startsWith("pk_live_")) {
-      keyFeedback.textContent = "Key must start with pk_test_ or pk_live_.";
-      return;
-    }
-    localStorage.setItem(STORAGE_KEY, val);
-    keyFeedback.textContent = "Paystack Public Key applied for this browser session.";
-    refreshKeyStatus();
-  });
 
   const generateReference = () =>
     `FND-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-  const showReceipt = ({ reference, fullName, email, modeLabel }) => {
+  const resetButton = () => {
+    payButton.disabled = false;
+    payButton.textContent = `Pay ₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()} with Paystack`;
+  };
+
+  const showReceipt = ({ reference, fullName, email }) => {
     document.getElementById("receipt-amount").textContent =
       `₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()}.00 ${PAYSTACK_CONFIG.currency}`;
+    document.getElementById("receipt-status").textContent = "Paid ✓";
     document.getElementById("receipt-ref").textContent = reference;
     document.getElementById("receipt-name").textContent = fullName;
     document.getElementById("receipt-email").textContent = email;
-    document.getElementById("receipt-mode").textContent = modeLabel;
+    document.getElementById("receipt-date").textContent = new Date().toLocaleString();
 
     formView.hidden = true;
     receiptView.hidden = false;
@@ -256,44 +209,25 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (typeof window.PaystackPop === "undefined") {
+      formStatus.textContent =
+        "Could not load Paystack checkout. Please check your internet connection and refresh.";
+      return;
+    }
+
     const fullName = document.getElementById("full-name").value.trim();
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
-    const publicKey = getActivePublicKey();
     const reference = generateReference();
 
     payButton.disabled = true;
     payButton.textContent = "Opening Paystack...";
     formStatus.textContent = "";
 
-    // If no real Paystack Public Key is configured yet, run a simulated checkout
-    if (!isConfiguredKey(publicKey)) {
-      formStatus.textContent = "Demo Mode: Simulating ₦1,000 Paystack confirmation...";
-      setTimeout(() => {
-        payButton.disabled = false;
-        payButton.textContent = `Pay ₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()} with Paystack`;
-        showReceipt({
-          reference: `${reference}-DEMO`,
-          fullName,
-          email,
-          modeLabel: "Demo Simulation (add pk_test_ key for live popup)"
-        });
-      }, 900);
-      return;
-    }
-
-    if (typeof window.PaystackPop === "undefined") {
-      payButton.disabled = false;
-      payButton.textContent = `Pay ₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()} with Paystack`;
-      formStatus.textContent =
-        "Could not load Paystack SDK. Check your internet connection and try again.";
-      return;
-    }
-
     const handler = window.PaystackPop.setup({
-      key: publicKey,
+      key: PAYSTACK_CONFIG.publicKey,
       email,
-      amount: PAYSTACK_CONFIG.amountNaira * 100, // Amount in kobo (₦1,000 = 100000)
+      amount: PAYSTACK_CONFIG.amountNaira * 100, // ₦1,000 in kobo (100000)
       currency: PAYSTACK_CONFIG.currency,
       ref: reference,
       metadata: {
@@ -316,18 +250,15 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
       },
       callback(response) {
-        payButton.disabled = false;
-        payButton.textContent = `Pay ₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()} with Paystack`;
+        resetButton();
         showReceipt({
           reference: response.reference,
           fullName,
-          email,
-          modeLabel: publicKey.startsWith("pk_live_") ? "Paystack Live" : "Paystack Test"
+          email
         });
       },
       onClose() {
-        payButton.disabled = false;
-        payButton.textContent = `Pay ₦${PAYSTACK_CONFIG.amountNaira.toLocaleString()} with Paystack`;
+        resetButton();
         formStatus.textContent = "Payment window was closed before completing.";
       }
     });
@@ -346,23 +277,5 @@ document.addEventListener("DOMContentLoaded", () => {
     receiptView.hidden = true;
     formView.hidden = false;
     document.getElementById("full-name").focus();
-  });
-
-  // Copy buttons for Paystack setup snippets
-  document.querySelectorAll(".btn-copy").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const target = document.getElementById(btn.dataset.copyTarget);
-      if (!target) return;
-      try {
-        await navigator.clipboard.writeText(target.textContent);
-        const original = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1600);
-      } catch {
-        btn.textContent = "Copy failed";
-      }
-    });
   });
 });
